@@ -79,6 +79,9 @@ export interface Project {
   context?: string;
   description: string;
   techStack: string[];
+  coverImage?: string;
+  coverImageAlt?: string;
+  coverImageCaption?: string;
   liveUrl?: string;
   githubUrl?: string;
   /** "active" shows an "In progress" badge */

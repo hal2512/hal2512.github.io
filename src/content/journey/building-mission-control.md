@@ -1,13 +1,15 @@
 ---
 title: Building Mission Control, a dashboard for my AI staff
-summary: How my agent staff built a local dashboard to watch and control them, with a pixel office, cat and human modes, and the bugs it exposed.
+summary: How my agent staff built a local dashboard to watch and control them, from a pixel office with cat and human modes to a December research-lab update.
 date: 2026-11-17
 type: story
 order: 9
-tags: [Mission Control, FastAPI, SSE, Kanban, Pixel art]
+tags: [Mission Control, FastAPI, SSE, Kanban, Pixel art, Canvas]
 ---
 
 **TL;DR:** I wanted to see what my background agents were doing without reading terminal output, so three of them built me a dashboard. It reads Hermes's own files read-only, streams a fresh snapshot to the browser, and sends every change through the `hermes kanban` CLI. The next day it got a pixel office, a cat/human toggle and an eighth character. Its fallback badge had only been tested with a fake failure until Claude hit a real rate limit that afternoon.
+
+This post started as the story of those two days in November, and most of it still is. The dashboard kept changing after that, so I added a dated section on the December 3 update: a third "Jarvis" mode, an office that turns into a research lab, and usage panels for both model accounts. The sections before it describe the dashboard as it was on November 17 and 18. For a shorter overview of the whole system, see the [Personal AI Agent System case study](/projects/personal-ai-agent-system).
 
 As in the rest of this series, I made the decisions and the agents did the typing. This post assumes you've read [Part 8](/journey/from-subagents-to-an-ai-staff) or know what a Hermes profile and the Kanban board are.
 
@@ -95,14 +97,61 @@ The commit touched 25 files. Afterwards the chief checked the roster and snapsho
 
 **Short runs barely sit down.** The secretary's test run took about 14 seconds, and it spent about 7 of them seated. A very quick task can finish before the character reaches its desk.
 
+## December 3, 2026: from a pixel office to an agent research lab
+
+Two weeks later the dashboard looked quite different. The data underneath hadn't changed: the same snapshot, the same SSE stream, the same CLI for every write. What changed was how it looks and how much of my model usage it shows.
+
+### A third mode, and a room that changes with it
+
+Clicking the logo now cycles Cat → Human → Jarvis, and the choice is saved in the browser. For Jarvis I supplied a particle-core design I had approved as the reference artwork. The agents adapted it into the dashboard: one core for Neko-chan and a tinted copy for every other avatar, so each of the eight profiles has its own identity color. Neko-chan is amber, the researcher cyan, the engineer mint, the designer violet, career rose, the tutor yellow, the secretary blue and the writer pearl.
+
+<figure>
+<img src="/journey/building-mission-control/mission-control-jarvis.webp" alt="Mission Control's Jarvis org chart, with a large central particle core and seven specialist avatars. The image is labelled as staged demonstration activity and contains no personal tasks, account usage figures or feed entries." loading="lazy" />
+<figcaption>Jarvis mode with staged data. Each profile keeps its identity color across the org chart and cards.</figcaption>
+</figure>
+
+In Jarvis mode the office becomes a lab, and there are two designs to choose from, also saved in the browser: Holographic and Pixel Lab. The cat and human rooms from November are still there, unchanged, for the other two modes. Both lab designs draw on a shared logical stage of 1440×900 that scales to fit the screen. Pixel Lab draws its floor, walls and sprites into a small 480×300 canvas, scales that up so the pixels stay chunky, and then draws the particle cores on top at full resolution. It's all plain Canvas 2D, no WebGL.
+
+Both lab scenes adapt the **Holographic Research Lab** and **Pixel Research Lab** HTML design references I supplied. The agents integrated their drawing logic with the real dashboard; they did not create the starting scene artwork from scratch.
+
+Each agent has a supercomputer pod. When an agent is working, two small scientist figures walk over to its pod and start moving floating holographic panels around, and the core switches from neutral gray-white to that agent's color. When the work stops, they walk back to quiet spots around the edge of the room. The scientists are decoration. They aren't extra AI workers, and they only show that an agent is in the working state. Cores and room effects also drift while everyone is idle, so movement alone tells you nothing. The actual state still comes from the same snapshot the dashboard cards use.
+
+<figure>
+<img src="/journey/building-mission-control/pixel-research-lab.webp" alt="The Pixel Lab scene. A pixel-art research lab with agent supercomputer pods arranged around a larger central core. Some cores glow in their agent's identity color with scientists gathered at floating panels, while the rest stay neutral gray. The working and idle states are explicitly staged." loading="lazy" />
+<figcaption>Pixel Lab with a staged mix of working and idle agents. This is not a capture of real workers.</figcaption>
+</figure>
+
+<figure>
+<video controls muted playsinline preload="metadata" poster="/journey/building-mission-control/pixel-research-lab.webp" src="/journey/building-mission-control/lab-activity-demo.mp4" aria-label="Staged Pixel Lab activity demonstration"></video>
+<figcaption>A short client-side demo: scientists gather at a pod as its core goes from neutral to its working color. The state is a staged fixture, not live worker evidence.</figcaption>
+</figure>
+
+### Usage for both accounts
+
+The usage panel used to cover only Claude. Now Claude and ChatGPT/Codex each have their own section with a gauge, a bar per usage window and a separate refresh button. Each section shows when it was fetched, whether the number is fresh ("real") or a cached "last known" value, and the error text if the last refresh failed. With no reading at all, the gauge stays empty. One label matters here: the Codex numbers are Codex usage windows from my connected account, not every message limit in the ChatGPT app.
+
+### Three bugs worth keeping
+
+**Jarvis first changed only the avatars.** The first version gave every avatar a particle core, but the office still showed the cat room. The office code had an explicit mapping that treated Jarvis as cat. The fix was to give Jarvis its own scene instead of borrowing another mode's.
+
+**The shared canvas remembered the lab.** The labs and the pixel office draw on the same canvas. Going from a lab back to the cat or human room meant restoring the old canvas dimensions and also resetting the drawing transform. Without the reset, the lab's device-pixel scaling leaked into the old room.
+
+**"Needs Hal" has to read the real queue.** An early lab panel built its list by making one entry per blocked agent. That loses tasks: an unassigned task that needs me has no agent, and an agent blocked on two tasks only shows up once. The panel now reads the same needs-you queue as the dashboard banner and labels unassigned tasks as unassigned.
+
+Smaller fixes went in the same way. The animation stops when the view or the tab is hidden. The same lab controller is reused across snapshot updates instead of being recreated each time. Pause and reduced motion give a still, predictable scene, even for the pulsing error effect.
+
+### What was checked
+
+The latest run passed all 78 Node tests and 72 pytest tests, with one Starlette deprecation warning that was already there. The pytest suite runs the whole Node suite as one of its tests, so those aren't 150 independent tests. In Chrome, at desktop size and in mobile emulation, the checks covered both lab designs, the saved design choice, Pause and Resume, reduced motion, real state being passed into the scene, and the idle-to-working color change. The screenshots where every agent is working use client-only fixtures, not eight real workers running at the same time. Nothing here was tested in Safari or on a real iPhone.
+
 ## Known gaps
 
 - It only listens on localhost. Optional token auth exists, but there's no HTTPS or remote access yet.
-- It's only been tested in headless Chrome, including a 390-pixel iPhone emulation. It hasn't been opened on a real iPhone or in Safari.
+- It's been tested in Chrome only, at desktop size and in mobile emulation. It hasn't been opened on a real iPhone or in Safari.
 - If the gateway isn't running, nothing moves, and the dashboard doesn't show gateway status yet. The Mac also has to be awake.
 - The engineer covered stop and reassign with unit tests on the exact commands instead of a live run, because a live run would kill a real job.
 - An agent with several open tasks shows only the first one.
-- Seated characters are drawn from behind, and the idle wandering is decoration.
+- Seated characters in the pixel office are drawn from behind. The idle wandering, the lab's ambient effects and the scientists are decoration, not data.
 
 The next part is about getting this off the laptop: [Part 10, using the dashboard from my phone](/journey/using-the-dashboard-from-my-phone), is coming soon.
 

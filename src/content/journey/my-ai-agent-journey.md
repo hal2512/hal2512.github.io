@@ -11,7 +11,7 @@ On November 9, I opened Hermes Agent on my MacBook Air M4. By November 18, a wri
 
 I'm a final-year AI student. This was a chance to work with agents beyond a chat window: give one tools, keep useful context between sessions, and see whether it could carry out work I could actually check. I directed the setup and made the account and permission decisions. The agents ran most commands and wrote most of the code, including these drafts. That division of work matters when describing what I built.
 
-This is a living series, not a finished project. I'll add new parts and update this overview as the setup changes. The first stretch covers November 9–18.
+This is a living series, not a finished project. I'll add new parts and update this overview as the setup changes. The first stretch covers November 9–18, and Part 9 now has a dated update from December 3.
 
 This overview assumes you know what an AI model is. The linked tutorials explain the setup; you don't need to read the parts in order.
 
@@ -41,6 +41,7 @@ These are milestones, not clean daily releases, and the table grows as the serie
 | November 16 | Parallel subagents building an interactive learning site | Shared content contracts, working exercises, and verified reading links |
 | November 17 | Research with independent auditors, then permanent staff and a dashboard | Source claims, model configuration, and failures in my existing browser tab |
 | November 18 | The dashboard's pixel office, a writer profile and this series | Public-safe sources and a consistent account of what actually worked |
+| December 3 | A research-lab scene for the dashboard and usage panels for both model accounts | That the lab's motion stays separate from real agent state, and that usage numbers show their source and age |
 
 ## The parts
 
@@ -89,6 +90,8 @@ Temporary subagents could already load and save skills. Profiles added continuin
 ### 9. Watching the staff work
 
 [Building Mission Control](/journey/building-mission-control) covers the dashboard the staff built for me: a FastAPI server that reads Hermes's files read-only and sends every change through the `hermes kanban` CLI, then a pixel office where the agents walk to their desks when they work. Its fallback badge got its first real use when Claude hit a rate limit.
+
+A December 3 update adds a third Jarvis mode with a research-lab office and usage panels for both my Claude and ChatGPT/Codex accounts. A lot of the checking there was about keeping decoration and data apart: scientists gathering at a pod look like activity, but only the snapshot says an agent is working. The [Personal AI Agent System case study](/projects/personal-ai-agent-system) gives a shorter overview of the whole setup.
 
 ### 10. Taking it off the laptop
 

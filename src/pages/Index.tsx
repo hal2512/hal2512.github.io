@@ -208,6 +208,26 @@ export default function Index() {
                     </Link>
                   </h3>
                   <ProjectMeta project={project} className="mb-4 md:pl-8" />
+                  {project.coverImage && (
+                    <figure className="mb-5 overflow-hidden rounded-xl border border-[hsl(30,15%,82%)]">
+                      <Link to={`/projects/${project.id}`} aria-label={`View ${project.name} case study`}>
+                        <img
+                          src={project.coverImage}
+                          alt={project.coverImageAlt || `${project.name} preview`}
+                          width={1440}
+                          height={900}
+                          loading="lazy"
+                          decoding="async"
+                          className="block w-full h-auto"
+                        />
+                      </Link>
+                      {project.coverImageCaption && (
+                        <figcaption className="px-4 py-3 font-sans text-xs text-[hsl(30,10%,40%)]">
+                          {project.coverImageCaption}
+                        </figcaption>
+                      )}
+                    </figure>
+                  )}
                   <p className="font-sans text-[hsl(30,10%,40%)] leading-relaxed mb-4">
                     {project.description}
                   </p>

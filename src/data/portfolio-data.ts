@@ -24,7 +24,7 @@ export const personalInfo: PersonalInfo = {
   email: "htetaunglin2512@gmail.com",
   phone: "",
   avatar: "",
-  bio: "I'm a B.Sc. Artificial Intelligence student at TH Deggendorf (expected graduation 07/2027) who builds machine-learning models on real data, most recently a next-drink prediction model for BSH trained on 83M+ events. Before AI, I studied medicine and co-founded a food-delivery startup as its lead software engineer. I'm looking for a working-student role or my mandatory internship in ML or data science, and I can start immediately.",
+  bio: "I'm a B.Sc. Artificial Intelligence student at TH Deggendorf (expected graduation 07/2027) who builds machine-learning models on real data, most recently a next-drink prediction model for BSH trained on 83M+ events. I also design and evaluate agent-assisted workflows, including a local operations dashboard for a specialist AI staff. Before AI, I studied medicine and co-founded a food-delivery startup as its lead software engineer. I'm looking for a working-student role or my mandatory internship in ML or data science, and I can start immediately.",
   skills: "Python, Machine Learning, Computer Vision, Deep Learning, Data Engineering, Flutter",
 };
 
@@ -42,6 +42,18 @@ export const projects: Project[] = [
     description: "Team project: I owned the EDA, feature engineering and modelling pipeline. The model predicts a user's next drink from 83M+ records across over 210k devices: 70% top-1 and 94% top-3 accuracy, versus 60% / 76.5% for the machine's current last-drink default.",
     techStack: ["Python", "LightGBM", "Polars", "DuckDB", "Parquet", "scikit-learn"],
     status: "archived",
+  },
+  {
+    id: "personal-ai-agent-system",
+    name: "Personal AI Agent System & Mission Control",
+    period: "11/2026 – Present",
+    context: "Personal system · agent-assisted implementation",
+    description: "An eight-profile Hermes setup for research, coding and recurring workflows, with persistent memory and connected tools. Its custom Mission Control dashboard shows live tasks, models, fallback activity and account usage, with a state-driven pixel lab. I directed the workflows, design and verification; AI agents implemented much of the code.",
+    techStack: ["Python", "FastAPI", "JavaScript", "SSE", "AI Agents", "MCP"],
+    coverImage: "/journey/building-mission-control/pixel-research-lab.webp",
+    coverImageAlt: "Pixel research lab with two active agent cores and scientists at their panels; the remaining cores are idle. Demonstration activity is staged.",
+    coverImageCaption: "Pixel Lab — sanitized demonstration with staged agent activity.",
+    status: "active",
   },
   {
     id: "iot-intrusion-detection",
@@ -167,6 +179,10 @@ export const skillCategories: SkillCategory[] = [
   {
     category: "Data",
     skills: "Python, SQL, pandas, NumPy, Polars, DuckDB, Parquet, matplotlib",
+  },
+  {
+    category: "Agents & automation",
+    skills: "Hermes Agent, MCP, tool integration, persistent memory, task orchestration",
   },
   {
     category: "Software & tools",
